@@ -1,5 +1,15 @@
-export const getRecipes = async () => {
-  const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/recipes`)
+export const getRecipes = async (queryParams = {}) => {
+  const res = await fetch(
+    `${import.meta.env.VITE_BACKEND_URL}/recipes?` +
+      new URLSearchParams(queryParams),
+  )
+  return await res.json()
+}
+
+export const getRecipeById = async (recipeId) => {
+  const res = await fetch(
+    `${import.meta.env.VITE_BACKEND_URL}/recipes/${recipeId}`,
+  )
   return await res.json()
 }
 
@@ -12,5 +22,16 @@ export const createRecipe = async (token, recipe) => {
     },
     body: JSON.stringify(recipe),
   })
+  return await res.json()
+}
+
+export const likeRecipe = async (token, recipeId) => {
+  const res = await fetch(
+    `${import.meta.env.VITE_BACKEND_URL}/recipes/${recipeId}/like`,
+    {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    },
+  )
   return await res.json()
 }

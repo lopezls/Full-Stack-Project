@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Blog } from './pages/Blog.jsx'
 import { Recipes } from './pages/Recipes.jsx'
+import { ViewRecipe } from './pages/ViewRecipe.jsx'
 import { ViewPost } from './pages/ViewPost.jsx'
 import { Signup } from './pages/Signup.jsx'
 import { Login } from './pages/Login.jsx'
@@ -17,6 +18,10 @@ const router = createBrowserRouter([
   {
     path: '/recipes',
     element: <Recipes />,
+  },
+  {
+    path: '/recipes/:recipeId',
+    element: <ViewRecipe />,
   },
   {
     path: '/posts/:postId',
