@@ -6,10 +6,18 @@ import { useAuth } from '../contexts/AuthContext.jsx'
 export function Header() {
   const [token, setToken] = useAuth()
 
+  const nav = (
+    <div>
+      <Link to='/'>Blog</Link> | <Link to='/recipes'>Recipes</Link>
+    </div>
+  )
+
   if (token) {
     const { sub } = jwtDecode(token)
     return (
       <div>
+        {nav}
+        <br />
         Logged in as <User id={sub} />
         <br />
         <button onClick={() => setToken(null)}>Logout</button>
@@ -19,6 +27,8 @@ export function Header() {
 
   return (
     <div>
+      {nav}
+      <br />
       <Link to='/login'>Log In</Link> | <Link to='/signup'>Sign Up</Link>
     </div>
   )
