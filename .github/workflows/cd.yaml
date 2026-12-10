@@ -1,0 +1,42 @@
+name: CD
+on:
+  push:
+    branches: [main]
+jobs:
+  deploy:
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/786267510375/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: github-actions@project-7154c8e2-2279-41a6-84e.iam.gserviceaccount.com
+      - name: Build and push backend
+        run: |
+          docker build --platform linux/amd64 -t ${{ secrets.DOCKERHUB_USERNAME }}/blog-backend:${{ github.sha }} ./backend
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/blog-backend:${{ github.sha }}
+      - name: Deploy backend
+        id: deploy-backend
+        uses: google-github-actions/deploy-cloudrun@v2
+        with:
+          service: blog-backend
+          region: ${{ secrets.GOOGLECLOUD_REGION }}
+          image: docker.io/${{ secrets.DOCKERHUB_USERNAME }}/blog-backend:${{ github.sha }}
+      - name: Build and push frontend
+        run: |
+          docker build --platform linux/amd64 --build-arg "VITE_BACKEND_URL=${{ steps.deploy-backend.outputs.url }}/api/v1" -t ${{ secrets.DOCKERHUB_USERNAME }}/blog-frontend:${{ github.sha }} .
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/blog-frontend:${{ github.sha }}
+      - name: Deploy frontend
+        uses: google-github-actions/deploy-cloudrun@v2
+        with:
+          service: blog-frontend
+          region: ${{ secrets.GOOGLECLOUD_REGION }}
+          image: docker.io/${{ secrets.DOCKERHUB_USERNAME }}/blog-frontend:${{ github.sha }}
+          flags: --port=80
