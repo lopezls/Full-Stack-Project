@@ -8,7 +8,8 @@ export function Header() {
 
   const nav = (
     <div>
-      <Link to='/'>Blog</Link> | <Link to='/recipes'>Recipes</Link>
+      <Link to='/'>Chat</Link> | <Link to='/blog'>Blog</Link> |{' '}
+      <Link to='/recipes'>Recipes</Link>
     </div>
   )
 
